@@ -1,14 +1,16 @@
 `timescale 1ns/10ps
-
-module execute (aluResult, aluZero, storedNegative, storedOverflow, dataA, dataB, signExtend9, zeroExtend12, aluSource, ImmSelect, aluOp, setFlags, reset, clk);
-    output logic [63:0] aluResult;
+// for lab 4, execute used imputs from the decode and execute reisters, so the flags, link, aluop, etc are the
+// control bits for the instruction (NEW: executeResult)
+module execute (aluResult, executeResult, aluZero, storedNegative, storedOverflow, dataA, dataB, signExtend9, zeroExtend12, aluSource, ImmSelect, aluOp, setFlags, reset, clk);
+    output logic [63:0] aluResult, executeResult;
     output logic aluZero, storedNegative, storedOverflow;
+    // execute result is the link mux output which could be aluresult or pcplus4 (the execute forwarding value)
     // aluresult is the output of the alu
     // aluzero is the zero flag directly from the alu in the current cycle
-    // storedNegative and storedoerlow are the saved flags from the operations, control uses them for b.lt
+    // storedNegative and storedoerlow are sent thru the flags register
 
-    input logic [63:0] dataA, dataB, signExtend9, zeroExtend12;
-    input logic aluSource, ImmSelect;
+    input logic [63:0] dataA, dataB, signExtend9, zeroExtend12, pcPlus4;
+    input logic aluSource, ImmSelect, Link;
     input logic [2:0] aluOp;
     input logic setFlags, reset, clk;
     // data a and data b are the register values from decode
@@ -27,9 +29,11 @@ module execute (aluResult, aluZero, storedNegative, storedOverflow, dataA, dataB
     logic negative, zero, overflow, carryOut; // flags from the alu this cycle, built in lab 2
     logic [63:0] immediate, aluB;
     logic [3:0] flags;
+    logic [1:0] branchFlags;
     //aluSourceOut is datab or signextend9 based on alusrc
     // alub is the final additional input into the alu, picked by alusrc
     // storedFlags are what the flag register hold for future clock cycles if needed
+    // branchFlags are the negative and overflow flags from the output of the flagbypass mux (used for B.LT)
 
     // the alus input A is always dataA (Rn), but for input b there could be 3 different possible choices, which are se9, ze12, or dataB.
     // there are two 2:1 muxes to account for the 3 possible choices (see drawing)
@@ -46,16 +50,21 @@ module execute (aluResult, aluZero, storedNegative, storedOverflow, dataA, dataB
 
     // the flag resgister that only saves the alu flags when setflags is true so they can be used on a branch later on
     register4 flagRegister (.bitsOut(flags), .bitsIn({negative, aluZero, carryOut, overflow}), .enable(setFlags), .clk(clk), .reset(reset));
-
+    
+    // picks between the result of the previous mux of pc+4
+    mux2_1_special #(.WIDTH(64)) linkMux (.out(executeResult), .i0(aluResult), .i1(pcPlus4), .select(Link));
+    
+    // pick the current alu flag, negative or overflow when the instrcution sets the flags, or the saved flags
+    mux2_1_special #(.WIDTH(2)) flagBypass (.out(branchFlags), .i0({flags[3], flags[0]}), .i1({negative, overflow}), .select(setFlags));
     // single bits to be output for negatives and overflows 
-    assign storedNegative = flags[3];
-    assign storedOverflow = flags[0];
+    assign storedNegative = branchFlags[1];
+    assign storedOverflow = branchFlags[0];
 endmodule
 
 module execute_testbench();
-    logic [63:0] aluResult, dataA, dataB, signExtend9, zeroExtend12;
+    logic [63:0] aluResult, executeResult, dataA, dataB, signExtend9, zeroExtend12, pcPlus4;
     logic aluZero, storedNegative, storedOverflow;
-    logic aluSource, ImmSelect;
+    logic aluSource, ImmSelect, Link;
     logic [2:0] aluOp;
     logic setFlags, reset, clk;
     parameter ClockDelay = 5000;
@@ -65,8 +74,8 @@ module execute_testbench();
         forever #(ClockDelay/2) clk <= ~clk;
     end
 
-    execute dut (.aluResult, .aluZero, .storedNegative, .storedOverflow, .dataA, .dataB,
-                 .signExtend9, .zeroExtend12, .aluSource, .ImmSelect, .aluOp, .setFlags, .reset, .clk);
+    execute dut (.aluResult, executeResult, .aluZero, .storedNegative, .storedOverflow, .dataA, .dataB,
+                 .signExtend9, .zeroExtend12, pcPlus4, .aluSource, .ImmSelect, .aluOp, .setFlags, .Link, .reset, .clk);
     
     initial begin 
         // reset flags register, initialize the hardware with se9 = -8, ze12 = 3
@@ -74,6 +83,8 @@ module execute_testbench();
         dataB <= 64 'd7; // dataB = 7
         signExtend9 <= -64'd8; // se9 = -8
         zeroExtend12 <= 64'd3; // ze12 = 3
+        pcPlus4 <= 64'd44;
+        Link <= 0;
         aluSource <= 0; 
         aluOp <= 3'b000;
         setFlags <= 0;
@@ -104,6 +115,9 @@ module execute_testbench();
         setFlags <= 0;
         @(posedge clk);
 
+        // link is 1 so execute result should be pcplus4 = 44
+        Link <= 1;
+        @(posedge clk);
         $stop;
     end
 endmodule
