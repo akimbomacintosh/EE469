@@ -23,7 +23,7 @@ vlog "./execute.sv"
 vlog "./mem.sv"
 vlog "./wb.sv"
 vlog "./control.sv"
-vlog "./cpu.sv"
+# vlog "./cpu.sv"
 vlog "./cpustim.sv"
 vlog "./datamem.sv"
 vlog "./adder64.sv"
@@ -33,11 +33,11 @@ vlog "./forwardingUnit.sv"
 # Call vsim to invoke simulator
 #     Make sure the last item on the line is the name of the
 #     testbench module you want to execute.
-vsim -voptargs="+acc" -t 1ps -lib work cpustim
+vsim -voptargs="+acc" -t 1ps -lib work execute_testbench
 # Source the wave do file
 #     This should be the file that sets up the signal window for
 #     the module you are testing.
-do cpustim_wave.do
+do execute_testbench_wave.do
 
 # Set the window types
 view wave

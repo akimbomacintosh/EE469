@@ -5,7 +5,7 @@
 // clk is now INVERTED, so writes land on the falling edge. 
 // branchTarget hardware (UnCondBr mux, shift, branchAdder) are moved here from iFetch because its inputs all come from the instruction
 // in IF/ID register: Offsets, unconditionalBronch from contrl, and pc (PC_ID).
-module decode (dataA, dataB, signExtend9, zeroExtend12, branchTarget, dest, readRegister2, branchZero,instruction, pc
+module decode (dataA, dataB, signExtend9, zeroExtend12, branchTarget, dest, readRegister2, branchZero,instruction, pc,
                unconditionalBranch, writeData, writeRegister, exResult, memResult, fwdA_EX, fwdA_MEM, fwdB_EX, fwdB_MEM,
                Reg2Loc, Link, RegWrite, clk);
     output logic [63:0] dataA, dataB, signExtend9, zeroExtend12, branchTarget;
@@ -71,7 +71,7 @@ module decode (dataA, dataB, signExtend9, zeroExtend12, branchTarget, dest, read
 
     // BRANCH TARGET (moved from iFetch)
     // does 19 bit offset for B.LT / CBZ, or 26 bit offset for B or BL
-    mux2_1_special #(.WIDTH(64)) pcMux1 (.out(branchOffset), .i0(signExtend19), .i1(signExtend26), select(unconditionalBranch));
+    mux2_1_special #(.WIDTH(64)) pcMux1 (.out(branchOffset), .i0(signExtend19), .i1(signExtend26), .select(unconditionalBranch));
     assign branchOffsetShift = {branchOffset[61:0], 2'b00};
     // new target is pc + offset, pc = PC_ID
     adder64 branchAdder (.sum(branchTarget), .a(pc), .b(branchOffsetShift));
@@ -91,16 +91,16 @@ module decode_testbench();
         forever #(delay/2) clk <= ~clk;
     end
 
-    decode dut (.dataA, .dataB, .signExtend9, .zeroExtend12, .branchTarget, .dest, .readregister2, .branchZero, .instruction
-                .pc, .unconditionaBranch, .writeData, .writeRegister, .exResult, .memResult, .fwdA_EX, .fwdA_MEM, .fwdB_EX
+    decode dut (.dataA, .dataB, .signExtend9, .zeroExtend12, .branchTarget, .dest, .readRegister2, .branchZero, .instruction,
+                .pc, .unconditionalBranch, .writeData, .writeRegister, .exResult, .memResult, .fwdA_EX, .fwdA_MEM, .fwdB_EX,
                 .fwdB_MEM, .Reg2Loc, .Link, .RegWrite, .clk);
 
     initial begin
         // no forwarding unless a test turns it on
-        exresult <= 64'd77; memResult <= 64'd88;
+        exResult <= 64'd77; memResult <= 64'd88;
         fwdA_EX <= 0; fwdA_MEM <= 0; fwdB_EX <= 0; fwdB_MEM <= 0;
         // set instruction to address 40
-        pc <= 64'd40; unconditionaBranch <= 0;
+        pc <= 64'd40; unconditionalBranch <= 0;
 
         // write 5 into X1
         //                opcode(ADDI)   Imm12       Rn    Rd
@@ -149,7 +149,7 @@ module decode_testbench();
         // B back 2 instructions, signExtend should be -2 and branchTarget = 40 - 8 = 32
         //                 opcode         brAddr26
         instruction <= 32'b000101_11111111111111111111111110;
-        unconditionaBranch <= 1;
+        unconditionalBranch <= 1;
         @(posedge clk);
 
         // FORWARDING: ADDS X2, X1, X30 again, but forward EX on port A and MEM on port B. 

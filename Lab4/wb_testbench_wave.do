@@ -3,11 +3,9 @@ quietly WaveActivateNextPane {} 0
 add wave -noupdate -radix decimal /wb_testbench/writeData
 add wave -noupdate -radix decimal /wb_testbench/aluResult
 add wave -noupdate -radix decimal /wb_testbench/memoryData
-add wave -noupdate -radix decimal /wb_testbench/pcPlus4
-add wave -noupdate -radix decimal /wb_testbench/memToReg
-add wave -noupdate -radix decimal /wb_testbench/link
+add wave -noupdate /wb_testbench/MemToReg
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {175 ps} 0}
+WaveRestoreCursors {{Cursor 1} {5638 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -23,4 +21,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ps
 update
-WaveRestoreZoom {0 ps} {837 ps}
+WaveRestoreZoom {0 ps} {53504 ps}

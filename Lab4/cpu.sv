@@ -22,7 +22,7 @@ module cpu(clk, reset);
     logic [4:0] dest_decode, readRegister2_decode;
     logic branchZero, fwdA_execute, fwdB_execute, fwdA_memory, fwdB_memory, unconditionalBranch;
     logic branchTaken, branchRegister, Reg2Loc_decode, Link_decode, RegWrite_decode;
-    logic aluSource_decode, ImmSelect_decode, setFlags_decode, Link_decode, memWrite_decode, memToReg_decode, memRead_decode, regWrite_decode;
+    logic aluSource_decode, ImmSelect_decode, setFlags_decode, memWrite_decode, memToReg_decode, memRead_decode, regWrite_decode;
     logic [2:0] ALUop_decode;
 
     // -- execute wires

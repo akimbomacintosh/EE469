@@ -1,7 +1,7 @@
 `timescale 1ns/10ps
 // for lab 4, execute used imputs from the decode and execute reisters, so the flags, link, aluop, etc are the
 // control bits for the instruction (NEW: executeResult)
-module execute (aluResult, executeResult, aluZero, storedNegative, storedOverflow, dataA, dataB, signExtend9, zeroExtend12, aluSource, ImmSelect, aluOp, setFlags, reset, clk);
+module execute (aluResult, executeResult, aluZero, storedNegative, storedOverflow, dataA, dataB, signExtend9, zeroExtend12, pcPlus4, aluSource, ImmSelect, aluOp, setFlags, Link, reset, clk);
     output logic [63:0] aluResult, executeResult;
     output logic aluZero, storedNegative, storedOverflow;
     // execute result is the link mux output which could be aluresult or pcplus4 (the execute forwarding value)
@@ -74,8 +74,8 @@ module execute_testbench();
         forever #(ClockDelay/2) clk <= ~clk;
     end
 
-    execute dut (.aluResult, executeResult, .aluZero, .storedNegative, .storedOverflow, .dataA, .dataB,
-                 .signExtend9, .zeroExtend12, pcPlus4, .aluSource, .ImmSelect, .aluOp, .setFlags, .Link, .reset, .clk);
+    execute dut (.aluResult, .executeResult, .aluZero, .storedNegative, .storedOverflow, .dataA, .dataB,
+                 .signExtend9, .zeroExtend12, .pcPlus4, .aluSource, .ImmSelect, .aluOp, .setFlags, .Link, .reset, .clk);
     
     initial begin 
         // reset flags register, initialize the hardware with se9 = -8, ze12 = 3

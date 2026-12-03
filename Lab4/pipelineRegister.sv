@@ -10,7 +10,7 @@ module pipelineRegister #(parameter WIDTH = 64) (q, d, reset, clk);
 
     genvar i;
     generate
-        for (i = ; i < WIDTH; i++) begin : bit
+        for (i = 0; i < WIDTH; i++) begin : eachbit
             D_FF flipflop (.q(q[i]), .d(d[i]), .reset(reset), .clk(clk));
         end 
     endgenerate

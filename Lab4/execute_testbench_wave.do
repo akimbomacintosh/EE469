@@ -13,6 +13,10 @@ add wave -noupdate -radix decimal /execute_testbench/aluOp
 add wave -noupdate -radix decimal /execute_testbench/setFlags
 add wave -noupdate -radix decimal /execute_testbench/reset
 add wave -noupdate -radix symbolic /execute_testbench/clk
+add wave -noupdate /execute_testbench/Link
+add wave -noupdate /execute_testbench/ImmSelect
+add wave -noupdate /execute_testbench/pcPlus4
+add wave -noupdate /execute_testbench/executeResult
 TreeUpdate [SetDefaultTree]
 WaveRestoreCursors {{Cursor 1} {18123137 ps} 0}
 quietly wave cursor active 1
