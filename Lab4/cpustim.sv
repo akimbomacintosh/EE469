@@ -67,7 +67,7 @@ module cpustim();
             $display("Running test 3: ADDSUBS");
             assert(dut.decodeStage.registers.regs[0] == 64'd1);
             assert(dut.decodeStage.registers.regs[1] == 64'd0);
-            assert(dut.decodeStage.registers.regs[2] == 64'd0);
+            assert(dut.decodeStage.registers.regs[2] == 64'd4); // 4 on pipeline instead of 0 for Lab 3
             assert(dut.decodeStage.registers.regs[3] == 64'd1);
             assert(dut.decodeStage.registers.regs[4] == 64'd31);
             assert(dut.decodeStage.registers.regs[5] == 64'd0);
@@ -130,7 +130,7 @@ module cpustim();
             $display("Running Test 10: Forwarding");
             assert(dut.decodeStage.registers.regs[0] == 64'd0);
             assert(dut.decodeStage.registers.regs[1] == 64'd8);
-            assert(dut.decodeStage.registers.regs[2] == 64'd0); // 0 for single-cycle cpu, 4 for pipelined
+            assert(dut.decodeStage.registers.regs[2] == 64'd4); // 0 for single-cycle cpu, 4 for pipelined
             assert(dut.decodeStage.registers.regs[3] == 64'd5);
             assert(dut.decodeStage.registers.regs[4] == 64'd7);
             assert(dut.decodeStage.registers.regs[5] == 64'd2);
