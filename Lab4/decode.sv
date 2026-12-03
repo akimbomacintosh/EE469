@@ -64,7 +64,7 @@ module decode (dataA, dataB, signExtend9, zeroExtend12, branchTarget, dest, read
     mux2_1_special #(.WIDTH(64)) fwdMuxA1 (.out(aAfterMem), .i0(rfA), .i1(memResult), .select(fwdA_MEM));
     mux2_1_special #(.WIDTH(64)) fwdMuxA2 (.out(dataA), .i0(aAfterMem), .i1(exResult), .select(fwdA_EX));
     mux2_1_special #(.WIDTH(64)) fwdMuxB1 (.out(bAfterMem), .i0(rfB), .i1(memResult), .select(fwdB_MEM));
-    mux2_1_special #(.WIDTH(64)) fwdMuxB2 (.out(dataB), .i0(bafterMem), .i1(exResult), .select(fwdB_EX));
+    mux2_1_special #(.WIDTH(64)) fwdMuxB2 (.out(dataB), .i0(bAfterMem), .i1(exResult), .select(fwdB_EX));
 
     // zero test for CBZ on the forwarded dataB value (Lab 2 code)
     detectzero zeroCheck (.zero(branchZero), .in(dataB));
@@ -130,18 +130,18 @@ module decode_testbench();
 
         // STUR X1, [X1, #-7], dataA should be zero, B should be 5, and signExtend9 should be -7
         //                opcode          DAddr9      Rn    Rd
-        instruction <= 32'b11111000000_111111000_00_11111_00001;
+        instruction <= 32'b11111000000_111111001_00_11111_00001;
         Reg2Loc <= 0;
         @(posedge clk);
 
         // EXTENDERS
-        // ADDI X3, X1, 2005, zeroextend should be 2005 and stay positive
+        // ADDI X3, X1, #423, zeroextend should be 423 and stay positive
         //                opcode(ADDI)   Imm12       Rn    Rd
         instruction <= 32'b1001000100_000110100111_00001_00011;
         Reg2Loc <= 0;
         @(posedge clk);
 
-        // B.lT to go back three instrictions, signextend19 should be -3 and branchTarget = 40 - 12 = 28
+        // B.lT to go back three instructions, signextend19 should be -3 and branchTarget = 40 - 12 = 28
         //                 opcode         condAddr19    cond
         instruction <= 32'b01010100_1111111111111111101_01011;
         @(posedge clk);
