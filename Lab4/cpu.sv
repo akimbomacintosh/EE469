@@ -7,36 +7,39 @@ module cpu(clk, reset);
 
     input logic clk, reset;
 
-    //Set control wires/signals
-    logic Reg2Loc, aluSource, ImmSelect, RegWrite, MemToReg, Link, MemWrite, MemRead,
-          unconditionalBranch, branchTaken, branchRegister, setFlags;
-    logic [2:0] aluOp;
+    // inversted clock for the register file, so writes happen on the falling edge
+    logic invClk;
+    assign invClk = ~clk;
 
-    //wires between stages:
-    logic [63:0] programCounter, pcPlus4;
-    logic [31:0] instruction;
-    logic [63:0] dataA, dataB;
-    logic [63:0] signExtend9, zeroExtend12, signExtend19, signExtend26;
-    logic [63:0] aluResult;
+    // wires between stages:
+    // -- instruction fetch wires
+    logic [63:0] programCounter, pcPlus4_if;
+    logic [31:0] instruction_if;
+
+    // -- instruction decode wires
+    logic [31:0] instruction_decode;
+    logic [63:0] pc_decode, pcPlus4_decode, dataA_decode, dataB_decode, signExtend9_decode, zeroExtend12_decode, branchTarget_decode;
+    logic [4:0] dest_decode, readRegister2_decode;
+    logic branchZero, fwdA_execute, fwdB_execute, fwdA_memory, fwdB_memory, unconditionalBranch;
+    logic branchTaken, branchRegister, Reg2Loc_decode, Link_decode, RegWrite_decode;
+    logic aluSource_decode, ImmSelect_decode, setFlags_decode, Link_decode, memWrite_decode, memToReg_decode, memRead_decode, regWrite_decode;
+    logic [2:0] ALUop_decode;
+
+    // -- execute wires
+    logic [63:0] dataA_execute, dataB_execute, signExtend9_execute, zeroExtend12_execute, pcPlus4_execute, alu_execute, exResult_execute;
+    logic [4:0] dest_execute;
+    logic aluSource_execute, immSelect_execute, setFlags_execute, Link_execute, memWrite_execute, memToReg_execute, memRead_execute, regWrite_execute;
+    logic [2:0] ALUop_execute;
     logic aluZero, storedNegative, storedOverflow;
-    logic [63:0] memData;
-    logic [63:0] writeData;
 
-    control ctrl       (.opcode(instruction[31:21]), .cond(instruction[4:0]), .aluZero, .storedNegative, .storedOverflow,
-                        .Reg2Loc, .aluSource, .ImmSelect, .aluOp, .RegWrite, .MemToReg, .Link,
-                        .MemWrite, .MemRead, .unconditionalBranch, .branchTaken, .branchRegister, .setFlags);
+    // -- memory wires
+    logic [63:0] exResult_memory, dataB_memory, memResult_memory;
+    logic [4:0] dest_memory;
+    logic memWrite_memory, memToReg_memory, memRead_memory, regWrite_memory;
 
-    iFetch fetchStage  (.programCounter, .pcPlus4, .instruction, .signExtend19, .signExtend26, .dataB, .unconditionalBranch,
-                        .branchTaken, .branchRegister, .reset, .clk);
-
-    decode decodeStage (.dataA, .dataB, .signExtend19, .signExtend26, .signExtend9, .zeroExtend12, .instruction, .writeData,
-                        .Reg2Loc, .Link, .RegWrite, .clk);
-
-    execute execStage  (.aluResult, .aluZero, .storedNegative, .storedOverflow, .dataA, .dataB,
-                        .signExtend9, .zeroExtend12, .aluSource, .ImmSelect, .aluOp, .setFlags, .reset, .clk);
-
-    mem memoryStage    (.memData, .aluResult, .dataB, .MemWrite, .MemRead, .clk);
-
-    wb wbStage         (.writeData, .aluResult, .memoryData(memData), .pcPlus4, .MemToReg, .Link);
+    // -- writeback wires
+    logic [63:0] writeData_writeback;
+    logic [4:0] dest_writeback;
+    logic regWrite_writeback;
 
 endmodule
