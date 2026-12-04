@@ -2,10 +2,10 @@
 
 // write back is now located in the mem stage before the mem/wb register. its output is the new mem forwarding value
 // and the data that gets carried back to the register file. link mux moved to execute.
-module wb (writeData, aluResult, memoryData, pcPlus4, MemToReg);
+module wb (writeData, aluResult, memoryData, MemToReg);
     output logic [63:0] writeData;
     // write data that goes into mem/wb forwarded from the mem stage
-    input logic [63:0] aluResult, memoryData, pcPlus4;
+    input logic [63:0] aluResult, memoryData;
     input logic MemToReg;
     // aluresult is the result from execute/mem (alu output of pc+4)
     // memdata is the value read from data memory

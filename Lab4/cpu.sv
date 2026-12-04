@@ -9,7 +9,7 @@ module cpu(clk, reset);
 
     // inversted clock for the register file, so writes happen on the falling edge
     logic invClk;
-    assign invClk = ~clk;
+    not #0.05 rfClkInv (invClk, clk);;
 
     // wires between stages:
     // -- instruction fetch wires
@@ -21,7 +21,7 @@ module cpu(clk, reset);
     logic [63:0] pc_decode, pcPlus4_decode, dataA_decode, dataB_decode, signExtend9_decode, zeroExtend12_decode, branchTarget_decode;
     logic [4:0] dest_decode, readRegister2_decode;
     logic branchZero, fwdA_execute, fwdB_execute, fwdA_memory, fwdB_memory, unconditionalBranch;
-    logic branchTaken, branchRegister, Reg2Loc_decode, Link_decode, RegWrite_decode;
+    logic branchTaken, branchRegister, Reg2Loc_decode, Link_decode;
     logic aluSource_decode, ImmSelect_decode, setFlags_decode, memWrite_decode, memToReg_decode, memRead_decode, regWrite_decode;
     logic [2:0] ALUop_decode;
 
@@ -33,7 +33,7 @@ module cpu(clk, reset);
     logic aluZero, storedNegative, storedOverflow;
 
     // -- memory wires
-    logic [63:0] exResult_memory, dataB_memory, memResult_memory;
+    logic [63:0] exResult_memory, dataB_memory, memData_memory, memResult_memory;
     logic [4:0] dest_memory;
     logic memWrite_memory, memToReg_memory, memRead_memory, regWrite_memory;
 
@@ -42,9 +42,19 @@ module cpu(clk, reset);
     logic [4:0] dest_writeback;
     logic regWrite_writeback;
 
+    // -- control wires
+    logic [10:0] control_decode, control_execute;
+    logic [3:0] control_memory, control_toMemory;
+    assign control_decode = {aluSource_decode, ImmSelect_decode, ALUop_decode, setFlags_decode, Link_decode, memWrite_decode, 
+                            memToReg_decode, memRead_decode, regWrite_decode};
+    assign {aluSource_execute, immSelect_execute, ALUop_execute, setFlags_execute, Link_execute, memWrite_execute, 
+                            memToReg_execute, memRead_execute, regWrite_execute} = control_execute;
+    assign control_toMemory = {memWrite_execute, memToReg_execute, memRead_execute, regWrite_execute};
+    assign {memWrite_memory, memToReg_memory, memRead_memory, regWrite_memory} = control_memory;
+
     // -- instruction fetch stage
     iFetch fetch (.programCounter(programCounter), .pcPlus4(pcPlus4_if), .instruction(instruction_if), 
-                  .branchTarget(branchTarget_decode), .dataB(dataB_execute), .branchTaken(branchTaken), 
+                  .branchTarget(branchTarget_decode), .dataB(dataB_decode), .branchTaken(branchTaken), 
                   .branchRegister(branchRegister), .reset(reset), .clk(clk));
 
     // -- fetch/decode register stage
@@ -67,7 +77,7 @@ module cpu(clk, reset);
                         .branchTarget(branchTarget_decode), .dest(dest_decode), .readRegister2(readRegister2_decode),
                         .branchZero(branchZero), .instruction(instruction_decode), .pc(pc_decode), .unconditionalBranch(unconditionalBranch),
                         .writeData(writeData_writeback), .writeRegister(dest_writeback), .exResult(exResult_execute), .memResult(memResult_memory),
-                        .fwd_a_EX(fwdA_execute), .fwd_b_EX(fwdB_execute), .fwd_a_MEM(fwdA_memory), .fwd_b_MEM(fwdB_memory),
+                        .fwdA_EX(fwdA_execute), .fwdB_EX(fwdB_execute), .fwdA_MEM(fwdA_memory), .fwdB_MEM(fwdB_memory),
                         .Reg2Loc(Reg2Loc_decode), .Link(Link_decode), .RegWrite(regWrite_writeback), .clk(invClk));
 
     // -- decode/execute register stage
@@ -89,7 +99,7 @@ module cpu(clk, reset);
     pipelineRegister #(.WIDTH(64)) exmemResult (.q(exResult_memory), .d(exResult_execute), .reset, .clk);
     pipelineRegister #(.WIDTH(64)) exmemDataB (.q(dataB_memory), .d(dataB_execute), .reset, .clk);
     pipelineRegister #(.WIDTH(5)) exmemDest (.q(dest_memory), .d(dest_execute), .reset, .clk);
-    pipelineRegister #(.WIDTH(64)) exmemControl (.q(control_memory), .d(control_toMemory), .reset, .clk);
+    pipelineRegister #(.WIDTH(4)) exmemControl (.q(control_memory), .d(control_toMemory), .reset, .clk);
 
     // -- memory stage
     mem memoryStage (.memData(memData_memory), .aluResult(exResult_memory), .dataB(dataB_memory), .MemWrite(memWrite_memory), .MemRead(memRead_memory),
