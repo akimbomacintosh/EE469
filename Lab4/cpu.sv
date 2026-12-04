@@ -44,7 +44,7 @@ module cpu(clk, reset);
 
     // -- instruction fetch stage
     iFetch fetch (.programCounter(programCounter), .pcPlus4(pcPlus4_if), .instruction(instruction_if), 
-                  .branchTarget(branchTarget_decode), .signExt.dataB(dataB_execute), .branchTaken(branchTaken), 
+                  .branchTarget(branchTarget_decode), .dataB(dataB_execute), .branchTaken(branchTaken), 
                   .branchRegister(branchRegister), .reset(reset), .clk(clk));
 
     // -- fetch/decode register stage
@@ -55,19 +55,19 @@ module cpu(clk, reset);
     // -- instruction decode stage
     control ctrl (.opcode(instruction_decode[31:21]), .cond(instruction_decode[4:0]), .aluZero(branchZero), .storedNegative(storedNegative),
                   .storedOverflow(storedOverflow), .Reg2Loc(Reg2Loc_decode), .aluSource(aluSource_decode), .ImmSelect(ImmSelect_decode),
-                  .ALUop(ALUop_decode), .regWrite(regWrite_decode), .memToReg(memToReg_decode), .Link(Link_decode), .memWrite(memWrite_decode),
-                  .memRead(memRead_decode), .unconditionalBranch(unconditionalBranch), .branchTaken(branchTaken), .branchRegister(branchRegister),
+                  .aluOp(ALUop_decode), .RegWrite(regWrite_decode), .MemToReg(memToReg_decode), .Link(Link_decode), .MemWrite(memWrite_decode),
+                  .MemRead(memRead_decode), .unconditionalBranch(unconditionalBranch), .branchTaken(branchTaken), .branchRegister(branchRegister),
                   .setFlags(setFlags_decode));
     
-    forwardingUnit fwdUnit (.fwdA_EX(fwdA_execute), .fwdB_EX(fwdB_execute), .fwdA_MEM(fwdA_memory), .fwdB_MEM(fwdB_memory),
-                            .Aa(instruction_decode[9:5]), .Ab(instruction_decode[20:16]), .executeDest(dest_execute), .memoryDest(dest_memory),
+    forwardingUnit fwdUnit (.fwd_a_EX(fwdA_execute), .fwd_b_EX(fwdB_execute), .fwd_a_MEM(fwdA_memory), .fwd_b_MEM(fwdB_memory),
+                            .Aa(instruction_decode[9:5]), .Ab(readRegister2_decode), .executeDest(dest_execute), .memoryDest(dest_memory),
                             .exRegWrite(regWrite_execute), .memRegWrite(regWrite_memory));
     
-    decode decode (.dataA(dataA_decode), .dataB(dataB_decode), .signExtend9(signExtend9_decode), .zeroExtend12(zeroExtend12_decode),
-                    .branchTarget(branchTarget_decode), .dest(dest_decode), .readRegister2(readRegister2_decode),
-                    .branchZero(branchZero), .instruction(instruction_decode), .pc(pc_decode), .unconditionalBranch(unconditionalBranch),
-                    .writeData(writeData_writeback), .writeRegister(dest_writeback), .exResult(exResult_execute), .memResult(memResult_memory),
-                    .fwdA_EX(fwdA_execute), .fwdB_EX(fwdB_execute), .fwdA_MEM(fwdA_memory), .fwdB_MEM(fwdB_memory),
-                    .Reg2Loc(Reg2Loc_decode), .Link(Link_decode), .RegWrite(regWrite_decode), .clk(clk));
+    decode decodeStage (.dataA(dataA_decode), .dataB(dataB_decode), .signExtend9(signExtend9_decode), .zeroExtend12(zeroExtend12_decode),
+                        .branchTarget(branchTarget_decode), .dest(dest_decode), .readRegister2(readRegister2_decode),
+                        .branchZero(branchZero), .instruction(instruction_decode), .pc(pc_decode), .unconditionalBranch(unconditionalBranch),
+                        .writeData(writeData_writeback), .writeRegister(dest_writeback), .exResult(exResult_execute), .memResult(memResult_memory),
+                        .fwd_a_EX(fwdA_execute), .fwd_b_EX(fwdB_execute), .fwd_a_MEM(fwdA_memory), .fwd_b_MEM(fwdB_memory),
+                        .Reg2Loc(Reg2Loc_decode), .Link(Link_decode), .RegWrite(regWrite_writeback), .clk(invClk));
 
 endmodule
