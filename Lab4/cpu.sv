@@ -42,4 +42,8 @@ module cpu(clk, reset);
     logic [4:0] dest_writeback;
     logic regWrite_writeback;
 
+    // -- instruction fetch stage
+    iFetch fetch (.programCounter(programCounter), .pcPlus4(pcPlus4_if), .instruction(instruction_if), 
+                  .branchTarget(branchTarget_decode), .signExt.dataB(dataB_execute), .branchTaken(branchTaken), 
+                  .branchRegister(branchRegister), .reset(reset), .clk(clk));
 endmodule
