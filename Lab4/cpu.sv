@@ -70,4 +70,36 @@ module cpu(clk, reset);
                         .fwd_a_EX(fwdA_execute), .fwd_b_EX(fwdB_execute), .fwd_a_MEM(fwdA_memory), .fwd_b_MEM(fwdB_memory),
                         .Reg2Loc(Reg2Loc_decode), .Link(Link_decode), .RegWrite(regWrite_writeback), .clk(invClk));
 
+    // -- decode/execute register stage
+    pipelineRegister #(.WIDTH(64)) idexDataA (.q(dataA_execute), .d(dataA_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) idexDataB (.q(dataB_execute), .d(dataB_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) idexSignExtend9 (.q(signExtend9_execute), .d(signExtend9_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) idexZeroExtend12 (.q(zeroExtend12_execute), .d(zeroExtend12_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) idexPCPlus4 (.q(pcPlus4_execute), .d(pcPlus4_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(5))  idexDest (.q(dest_execute), .d(dest_decode), .reset, .clk);
+    pipelineRegister #(.WIDTH(11)) idexControl (.q(control_execute), .d(control_decode), .reset, .clk);
+
+    // -- execute stage
+    execute execStage(.aluResult(alu_execute), .executeResult(exResult_execute), .aluZero, .storedNegative, .storedOverflow, .dataA(dataA_execute),
+                      .dataB(dataB_execute), .signExtend9(signExtend9_execute), .zeroExtend12(zeroExtend12_execute), .pcPlus4(pcPlus4_execute),
+                      .aluSource(aluSource_execute), .ImmSelect(immSelect_execute), .aluOp(ALUop_execute), .setFlags(setFlags_execute), .Link(Link_execute),
+                      .reset, .clk);
+
+    // -- execute/mem register stage
+    pipelineRegister #(.WIDTH(64)) exmemResult (.q(exResult_memory), .d(exResult_execute), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) exmemDataB (.q(dataB_memory), .d(dataB_execute), .reset, .clk);
+    pipelineRegister #(.WIDTH(5)) exmemDest (.q(dest_memory), .d(dest_execute), .reset, .clk);
+    pipelineRegister #(.WIDTH(64)) exmemControl (.q(control_memory), .d(control_toMemory), .reset, .clk);
+
+    // -- memory stage
+    mem memoryStage (.memData(memData_memory), .aluResult(exResult_memory), .dataB(dataB_memory), .MemWrite(memWrite_memory), .MemRead(memRead_memory),
+                     .clk);
+
+    wb wbStage (.writeData(memResult_memory), .aluResult(exResult_memory), .memoryData(memData_memory), .MemToReg(memToReg_memory));
+
+    // -- memory/wb stage
+    pipelineRegister #(.WIDTH(64)) memwbWriteData (.q(writeData_writeback), .d(memResult_memory), .reset, .clk);
+    pipelineRegister #(.WIDTH(5))  memwbDest (.q(dest_writeback), .d(dest_memory), .reset, .clk);
+    pipelineRegister #(.WIDTH(1)) memwbRegWrite (.q(regWrite_writeback), .d(regWrite_memory), .reset, .clk);
+
 endmodule
