@@ -46,4 +46,9 @@ module cpu(clk, reset);
     iFetch fetch (.programCounter(programCounter), .pcPlus4(pcPlus4_if), .instruction(instruction_if), 
                   .branchTarget(branchTarget_decode), .signExt.dataB(dataB_execute), .branchTaken(branchTaken), 
                   .branchRegister(branchRegister), .reset(reset), .clk(clk));
+
+    // -- instruction decode stage
+    pipelineRegister #(.WIDTH(32)) if_id_instruction (.q(instruction_decode), .d(instruction_if), .reset(reset), .clk(clk));
+    pipelineRegister #(.WIDTH(64)) if_id_pc (.q(pc_decode), .d(programCounter), .reset(reset), .clk(clk));
+    pipelineRegister #(.WIDTH(64)) if_id_pcPlus4 (.q(pcPlus4_decode), .d(pcPlus4_if), .reset(reset), .clk(clk));
 endmodule
