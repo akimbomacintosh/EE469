@@ -8,11 +8,11 @@
 
 module cpustim();
     parameter delay = 8000;
-    parameter numCycles = 5000;
+    parameter numCycles = 1500;
     logic reset, clk;
-    parameter TESTNUM = 2; // enssure you change the testbench in instructmem.sv
+    parameter TESTNUM = 12; // enssure you change the testbench in instructmem.sv
     
-    cpu dut (.reset, .clk);
+    cpu dut (.clk, .reset);
 
     initial begin
        clk <= 0;

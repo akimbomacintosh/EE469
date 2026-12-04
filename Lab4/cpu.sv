@@ -107,7 +107,7 @@ module cpu(clk, reset);
 
     wb wbStage (.writeData(memResult_memory), .aluResult(exResult_memory), .memoryData(memData_memory), .MemToReg(memToReg_memory));
 
-    // -- memory/wb stage
+    // -- memory/wb stage this lab is poop
     pipelineRegister #(.WIDTH(64)) memwbWriteData (.q(writeData_writeback), .d(memResult_memory), .reset, .clk);
     pipelineRegister #(.WIDTH(5))  memwbDest (.q(dest_writeback), .d(dest_memory), .reset, .clk);
     pipelineRegister #(.WIDTH(1)) memwbRegWrite (.q(regWrite_writeback), .d(regWrite_memory), .reset, .clk);
